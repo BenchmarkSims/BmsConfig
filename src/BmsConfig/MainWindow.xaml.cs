@@ -117,7 +117,8 @@ namespace BmsConfig
                 return;
             }
 
-            if (current == null && installs.Count == 1)
+            // Best guess first: newest version, internal, active.
+            if (current == null && installs.Count > 0)
                 current = installs[0];
 
             if (current != null)
