@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Microsoft.Win32;
 
 namespace BmsConfig.Core
 {
@@ -21,41 +20,31 @@ namespace BmsConfig.Core
     }
 
     /// <summary>
-    /// Finds the side-by-side BMS installs, listed under HKLM\SOFTWARE\WOW6432Node\Benchmark Sims.
+    /// Finds the side-by-side BMS installs: falcon_bms_locations.json, then HKLM\SOFTWARE\WOW6432Node\Benchmark Sims.
     /// </summary>
     public static class BmsInstalls
     {
         public static List<BmsInstall> Discover()
         {
             List<BmsInstall> installs = new List<BmsInstall>();
-            try
-            {
-                // The 32-bit registry view maps to WOW6432Node from a 64-bit process, and to the
-                // native hive from a 32-bit process -- so this works regardless of process bitness.
-                using (RegistryKey hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32))
-                using (RegistryKey root = hklm.OpenSubKey(@"SOFTWARE\Benchmark Sims"))
-                {
-                    if (root != null)
-                    {
-                        foreach (string subKeyName in root.GetSubKeyNames())
-                        {
-                            using (RegistryKey sub = root.OpenSubKey(subKeyName))
-                            {
-                                string baseDir = (sub != null) ? sub.GetValue("baseDir") as string : null;
-                                if (!string.IsNullOrWhiteSpace(baseDir))
-                                    installs.Add(new BmsInstall(subKeyName, baseDir.Trim()));
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // No registry (or no access) -- the user can still browse to a folder.
-            }
-
-            installs.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+            foreach (Benchmarksims.Falcon.BmsInstall found in Benchmarksims.Falcon.BmsLocations.FindInstalls())
+                installs.Add(new BmsInstall(found.Name, found.Path));
             return installs;
+        }
+
+        /// <summary>
+        /// Where the User and VR cfg files of an install's config folder are: the user folder for an install listed
+        /// in a locations file, else that same folder.
+        /// </summary>
+        public static string UserConfigFolder(string configFolder)
+        {
+            string dir = NormalizeDir(configFolder);
+            foreach (Benchmarksims.Falcon.BmsInstall found in Benchmarksims.Falcon.BmsLocations.FindInstalls())
+            {
+                if (found.Listed && string.Equals(NormalizeDir(found.InstallConfigDir), dir, StringComparison.OrdinalIgnoreCase))
+                    return found.ConfigDir;
+            }
+            return configFolder;
         }
 
         /// <summary>The install whose baseDir contains the given exe directory, if any.</summary>

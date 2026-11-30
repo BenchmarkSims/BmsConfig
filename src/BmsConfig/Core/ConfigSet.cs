@@ -101,13 +101,14 @@ namespace BmsConfig.Core
         readonly List<string> _categories = new List<string>();
         readonly Dictionary<string, ParamEntry> _byName = new Dictionary<string, ParamEntry>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>folder is the one holding Falcon BMS.cfg; the User and VR files may be in the user folder.</summary>
         public static string GetPath(string folder, CfgFile file)
         {
             switch (file)
             {
                 case CfgFile.Bms: return Path.Combine(folder, BmsFileName);
-                case CfgFile.User: return Path.Combine(folder, UserFileName);
-                default: return Path.Combine(folder, VrFileName);
+                case CfgFile.User: return Path.Combine(BmsInstalls.UserConfigFolder(folder), UserFileName);
+                default: return Path.Combine(BmsInstalls.UserConfigFolder(folder), VrFileName);
             }
         }
 

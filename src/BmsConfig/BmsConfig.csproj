@@ -37,6 +37,7 @@
 
   <ItemGroup>
     <Resource Include="Config.ico" />
+    <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
 
 </Project>

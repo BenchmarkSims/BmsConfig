@@ -126,7 +126,7 @@ namespace BmsConfig
             }
             else if (installs.Count == 0)
             {
-                StatusText.Text = "No Falcon BMS installation was found in the registry.  Please locate your config folder.";
+                StatusText.Text = "No Falcon BMS installation was found.  Please locate your config folder.";
                 BrowseForFolder(null);
             }
         }
