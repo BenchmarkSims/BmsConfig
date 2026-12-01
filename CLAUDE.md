@@ -54,9 +54,14 @@ There are 3 cfg files in play:
 - "Falcon BMS User.cfg": this is where the majority of user changes will be saved.  Note, it may contain additional params not present in the first file -- that is fine, we can file those under an "Unknown" category.
 - "Falcon BMS VR.cfg": these are overrides that will only apply when the game is launched in VR mode.
 
-These files all exist in the same directory -- typically the "./User/Config" subdirectory, relative to the location of Config.exe.
+"Falcon BMS.cfg" is always in the install's "./User/Config" subdirectory, relative to the location of Config.exe.  The User and VR files are in the same directory for a legacy install; for an install listed in a locations file (see below) they move to the user folder.
 
-There may be multiple versions of Falcon BMS installed, sxs.  The installs are listed in the following registry key -- the 'baseDir' value contains the absolute path to that location (which is where Config.exe will reside).
+There may be multiple versions of Falcon BMS installed, sxs.  They are found by `Core/BmsLocations.cs` (a copy of bms-code's `TOOLS/Common/BmsLocations.cs` -- keep the two identical), in this order:
+
+1. `%LOCALAPPDATA%\Benchmark_Sims\falcon_bms_internal\falcon_bms_locations.json` and `...\falcon_bms\falcon_bms_locations.json`.  Each install has a `path`, and an optional `user_folder` that replaces the default user folder.
+2. Legacy installs, from the registry.
+
+Legacy installs are listed in the following registry key -- the 'baseDir' value contains the absolute path to that location (which is where Config.exe will reside).
 
 ```
 C:\Users\LocalAdmin>reg query "HKLM\SOFTWARE\WOW6432Node\Benchmark Sims" /s
@@ -74,7 +79,9 @@ HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Benchmark Sims\Falcon BMS 4.38 (Internal
     baseDir    REG_SZ    C:\Falcon BMS 4.38 (Internal)
 ```
 
-The 3 cfg files reside in the `./User/Config` subfolder of those baseDir(s).
+For a legacy install, the 3 cfg files reside in the `./User/Config` subfolder of its baseDir.
+
+For a listed install, the User and VR files are in the user folder's `Config` subfolder -- by default `Saved Games\falcon_bms[_internal]\<version>\Config`.  Until the game's first start has copied the install's files there (`migrated_from=` in that folder's `state.ini`), they are still read and written in the install's `./User/Config`.
 
 If the cfg files are not found there -- fallback to show a folder-open dialog, to let the user locate them.
 
